@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aossy Placement & Score Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt (Thai) & Inter (Numbers/Latin) with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['Inter', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            tft: {
+              bg: '#080c14',
+              card: '#101726',
+              panel: '#162033',
+              border: '#24314a',
+              gold: '#c89b3c',
+              goldLight: '#f0e6d2',
+              goldGlow: '#e5b85c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080c14; }
+    ::-webkit-scrollbar-thumb { background: #24314a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c89b3c; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-tft-bg text-slate-100 min-h-screen antialiased selection:bg-tft-gold/30 selection:text-tft-goldLight">
+
+  <!-- Ambient Esports Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-36 -left-36 w-[28rem] h-[28rem] bg-tft-gold/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-36 w-[28rem] h-[28rem] bg-emerald-500/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== SHARED LINK BANNER ==================== -->
+    <div id="sharedBanner" class="hidden bg-sky-500/15 border border-sky-400/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5 text-sky-200 text-xs sm:text-sm">
+        <svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span><strong>กำลังดูข้อมูลจากลิงก์ที่แชร์</strong> — คุณสามารถบันทึกทับข้อมูลในเครื่อง หรือกลับไปดูข้อมูลเดิมของคุณได้</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="saveSharedBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition active:scale-95">
+          บันทึกทับข้อมูลในเครื่อง
+        </button>
+        <button id="exitSharedBtn" type="button" class="px-3 py-1.5 rounded-xl bg-tft-panel hover:bg-slate-800 border border-sky-400/30 text-sky-200 font-medium text-xs transition active:scale-95">
+          กลับไปข้อมูลของฉัน
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. HEADER & CONTROLS ==================== -->
+    <header class="bg-tft-card/90 backdrop-blur-md border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-tft-gold to-amber-700 flex items-center justify-center shadow-lg shadow-tft-gold/25 shrink-0">
+            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-tft-goldLight">
+                Aossy Placement &amp; Score Tracker
+              </h1>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>พร้อมใช้งาน</span>
+              </span>
+            </div>
+            <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              ระบบบันทึกสถิติ TFT &amp; ทายอันดับ (1 เม็ด = 50฿)
+            </p>
+          </div>
+        </div>
+
+        <!-- Settings & Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Mode Toggle: Edit vs View-Only -->
+          <div class="inline-flex items-center bg-tft-bg border border-tft-border rounded-xl p-1" role="group" aria-label="โหมดการใช้งาน">
+            <button id="modeEditBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-tft-gold text-slate-950 shadow">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              <span>โหมดแก้ไข</span>
+            </button>
+            <button id="modeViewBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>โหมดดูอย่างเดียว</span>
+            </button>
+          </div>
+
+          <!-- Rate Input -->
+          <div class="flex items-center gap-2 bg-tft-panel border border-tft-gold/35 rounded-xl px-3 py-2 shadow-inner">
+            <span class="text-xs sm:text-sm text-slate-300 whitespace-nowrap">1 เม็ด =</span>
+            <input
+              id="rateInput"
+              type="number"
+              min="0"
+              step="10"
+              value="50"
+              aria-label="เรทเงินต่อ 1 เม็ด"
+              class="w-16 text-center font-mono font-bold text-tft-goldGlow bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-lg py-1 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            />
+            <span class="text-xs sm:text-sm font-semibold text-tft-goldGlow">฿</span>
+          </div>
+
+          <!-- Share Link Button -->
+          <button
+            id="shareLinkBtn"
+            type="button"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-tft-gold to-amber-600 hover:from-tft-goldGlow hover:to-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-tft-gold/20 transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>แชร์ลิงก์ผลล่าสุด</span>
+          </button>
+
+          <!-- Reset Button -->
+          <button
+            id="openResetBtn"
+            type="button"
+            class="edit-only flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-tft-panel hover:bg-slate-800 border border-tft-border text-slate-300 hover:text-white text-xs sm:text-sm transition active:scale-95"
+            title="รีเซ็ตข้อมูลเริ่มต้น"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>รีเซ็ต</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View-Only Notice -->
+      <div id="viewOnlyBanner" class="hidden mt-3 pt-3 border-t border-tft-border/70 flex items-center gap-2 text-xs text-sky-300">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>กำลังอยู่ใน <strong>โหมดดูอย่างเดียว</strong> — ปุ่มแก้ไขทั้งหมดถูกซ่อนไว้เพื่อป้องกันการกดพลาด</span>
+      </div>
+    </header>
+
+    <!-- ==================== 2. KPI SUMMARY ROW (4 CARDS) ==================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Avg Placement -->
+      <div class="bg-tft-card border border-tft-border rounded-2xl p-4 flex items-center justify-between shadow-lg">
+        <div>
+          <p class="text-xs font-medium text-slate-400">ค่าเฉลี่ยอันดับ (Avg. Placement)</p>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span id="kpiAvg" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">4.50</span>
+            <span class="text-xs text-slate-400">เฉลี่ย</span>
+          </div>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-tft-gold/10 border border-tft-gold/25 flex items-center justify-center text-tft-goldGlow shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Top 4 Rate -->
+      <div class="bg-tft-card border border-tft-border rounded-2xl p-4 flex items-center justify-between shadow-lg">
+        <div>
+          <p class="text-xs font-medium text-slate-400">อัตราติด Top 4 (%)</p>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span id="kpiTop4" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">66.7%</span>
+            <span id="kpiTop4Sub" class="text-xs text-slate-400">4 / 6 เกม</span>
+          </div>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Total Games & Players -->
+      <div class="bg-tft-card border border-tft-border rounded-2xl p-4 flex items-center justify-between shadow-lg">
+        <div>
+          <p class="text-xs font-medium text-slate-400">จำนวนเกม &amp; ผู้เล่น</p>
+          <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+            <span id="kpiTotalGames" class="text-2xl sm:text-3xl font-extrabold font-mono text-tft-goldLight">6</span>
+            <span class="text-xs text-slate-400">เกม</span>
+            <span class="text-slate-600">/</span>
+            <span id="kpiTotalPlayers" class="text-xl sm:text-2xl font-bold font-mono text-sky-400">8</span>
+            <span class="text-xs text-slate-400">คน</span>
+          </div>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 4: Balance Check -->
+      <div id="kpiBalanceCard" class="bg-tft-card border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between shadow-lg transition-colors">
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-400">เช็กสมดุลแต้มรวม</p>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpiBalanceText" class="text-lg sm:text-xl font-bold font-mono text-emerald-400">+21 / -21</span>
+          </div>
+          <p id="kpiBalanceStatus" class="text-[11px] font-medium text-emerald-400 truncate">สมดุล 0 เม็ด</p>
+        </div>
+        <div id="kpiBalanceIcon" class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. NEW ROUND PREDICTION & RECORDING (WINNER-TAKE-ALL) ==================== -->
+    <section id="roundRecorderSection" class="edit-only bg-tft-card border-2 border-tft-gold/40 rounded-2xl p-4 sm:p-6 shadow-2xl shadow-tft-gold/5 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-tft-border pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-tft-gold/15 border border-tft-gold/40 flex items-center justify-center text-tft-goldGlow shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-tft-goldLight">เปิดรอบทายผล / บันทึกตาใหม่</h2>
+            <p class="text-xs sm:text-sm text-slate-400">ทายอันดับซ้ำกันได้อิสระ • คนทายถูกแบ่งเงินกองกลางจากคนทายผิดเท่าๆ กัน • ไม่จำกัดจำนวนคน</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="joinAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-tft-panel hover:bg-slate-800 border border-tft-border text-xs font-medium text-slate-300 hover:text-white transition">
+            เข้าร่วมทุกคน
+          </button>
+          <button id="clearAllJoinBtn" type="button" class="px-3 py-1.5 rounded-lg bg-tft-panel hover:bg-slate-800 border border-tft-border text-xs font-medium text-slate-400 hover:text-rose-300 transition">
+            ไม่เข้าร่วมทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- Comp, Bet Amount, Actual Placement -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Comp Name -->
+        <div class="lg:col-span-4 space-y-1.5">
+          <label for="roundCompInput" class="block text-xs font-semibold text-slate-300">ชื่อคอมพ์ที่พี่ออสซี่เล่น (Comp)</label>
+          <input
+            id="roundCompInput"
+            type="text"
+            placeholder="เช่น AhriAlune, JinxJazz..."
+            class="w-full bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500"
+          />
+        </div>
+
+        <!-- Bet per player -->
+        <div class="lg:col-span-3 space-y-1.5">
+          <label for="roundStakeInput" class="block text-xs font-semibold text-slate-300">เดิมพันต่อคน (เม็ด)</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="roundStakeInput"
+              type="number"
+              min="0.5"
+              step="0.5"
+              value="1"
+              class="w-24 text-center font-mono font-bold bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl px-3 py-2.5 text-sm text-tft-goldGlow"
+            />
+            <span id="stakeBahtHint" class="text-xs font-mono text-slate-400">= 50฿</span>
+          </div>
+        </div>
+
+        <!-- Actual Placement Picker -->
+        <div class="lg:col-span-5 space-y-1.5">
+          <span class="block text-xs font-semibold text-slate-300">อันดับจริงที่พี่ออสซี่จบ (1–8)</span>
+          <div id="actualPlacementPicker" class="grid grid-cols-8 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Live Rank Summary Bar (#1 to #8) -->
+      <div class="bg-tft-bg/80 border border-tft-border rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">สรุปจำนวนคนทายแต่ละอันดับ (เลือกซ้ำกันได้)</span>
+          <span id="pickedTotalSummary" class="text-[11px] font-mono text-tft-goldGlow">เลือกแล้ว 0 คน</span>
+        </div>
+        <div id="pickDistributionBar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
+      </div>
+
+      <!-- Unlimited Players: Search + Quick Add + Scrollable List -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">เลือกอันดับที่แต่ละคนทาย (1–8)</span>
+          <span id="joinedCountLabel" class="text-xs font-mono px-2 py-0.5 rounded-full bg-tft-gold/15 text-tft-goldGlow border border-tft-gold/30">เข้าร่วม 8 / 8 คน</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Search Player -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="roundPlayerSearchInput"
+              type="text"
+              placeholder="ค้นหาชื่อผู้เล่นในรอบนี้..."
+              class="w-full bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500"
+            />
+          </div>
+
+          <!-- Inline Quick-Add Player -->
+          <div class="flex gap-2">
+            <input
+              id="quickAddPlayerInput"
+              type="text"
+              placeholder="เพิ่มเพื่อนใหม่เข้าตานี้ทันที..."
+              class="flex-1 bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500"
+            />
+            <button
+              id="quickAddPlayerBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 border border-tft-gold/40 text-tft-goldGlow font-semibold text-xs sm:text-sm transition active:scale-95 whitespace-nowrap"
+            >
+              + เพิ่มคน
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Player Pick Grid -->
+        <div id="roundPlayersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Real-time Payout Preview Box -->
+      <div id="livePayoutPreview" class="bg-tft-bg/90 border border-tft-border rounded-xl p-4 space-y-3"></div>
+
+      <!-- Submit Round Button -->
+      <div class="flex justify-end pt-1">
+        <button
+          id="confirmRoundBtn"
+          type="button"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>บันทึกผลตานี้</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4 & 5. MAIN 2-COLUMN ANALYTICS & SCOREBOARD ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (5 cols): Pure SVG Form Chart & Match History -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Pure SVG Placement Trend Chart -->
+        <div class="bg-tft-card border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-tft-goldLight">กราฟฟอร์มการเล่นพี่ออสซี่</h2>
+              <p class="text-xs text-slate-400">อันดับ 1 อยู่บนสุด • อันดับ 8 อยู่ล่างสุด</p>
+            </div>
+            <div class="flex items-center gap-2.5 text-[11px]">
+              <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Top 4</span>
+              <span class="flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Bot 4</span>
+            </div>
+          </div>
+          <div id="svgChartContainer" class="relative w-full h-56 sm:h-64 bg-tft-bg/80 border border-tft-border/70 rounded-xl p-2 select-none"></div>
+        </div>
+
+        <!-- Match History Card -->
+        <div class="bg-tft-card border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-tft-goldLight">ประวัติการเล่น (Match History)</h2>
+            <span id="matchCountBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-tft-panel border border-tft-border text-slate-300">6 เกม</span>
+          </div>
+          <div id="matchList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (7 cols): Leaderboard, Auto Settlement & Discord Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Leaderboard Card -->
+        <div class="bg-tft-card border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-tft-goldLight">ตารางคะแนน &amp; ยอดเงินบาท</h2>
+            <p class="text-xs text-slate-400">เรียงจากคะแนนสูงสุดไปต่ำสุด • ปรับแต้ม -1/+1 หรือพิมพ์แก้ตัวเลขได้ทันที</p>
+          </div>
+
+          <div id="playerList" class="space-y-2"></div>
+
+          <!-- Add New Player Form -->
+          <form id="addPlayerForm" class="edit-only pt-3 border-t border-tft-border/70 flex flex-col sm:flex-row gap-2">
+            <input
+              id="newPlayerName"
+              type="text"
+              placeholder="เพิ่มชื่อผู้เล่นใหม่..."
+              required
+              class="flex-1 bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500"
+            />
+            <div class="flex gap-2">
+              <input
+                id="newPlayerScore"
+                type="number"
+                step="any"
+                value="0"
+                placeholder="เม็ด"
+                class="w-24 text-center font-mono bg-tft-bg border border-tft-border focus:border-tft-gold focus:outline-none rounded-xl px-2 py-2 text-sm text-white"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 border border-tft-gold/40 text-tft-goldGlow font-semibold text-sm transition active:scale-95 whitespace-nowrap"
+              >
+                + เพิ่มผู้เล่น
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Auto Settlement Card -->
+        <div class="bg-tft-card border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-tft-goldLight">สรุปยอดโอนเงินอัตโนมัติ</h2>
+              <p id="settlementSub" class="text-xs text-slate-400">คำนวณจำนวนครั้งการโอนให้น้อยที่สุด (1 เม็ด = 50฿)</p>
+            </div>
+            <button
+              id="copySettlementBtn"
+              type="button"
+              class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 border border-tft-gold/40 text-tft-goldGlow font-semibold text-xs sm:text-sm transition active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>คัดลอกเฉพาะยอดโอนเงิน</span>
+            </button>
+          </div>
+
+          <div id="settlementWarning" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-300"></div>
+          <div id="settlementList" class="space-y-2"></div>
+        </div>
+
+        <!-- Discord Copy Live Preview Card -->
+        <div class="bg-tft-card border border-tft-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-tft-goldLight">พรีวิวข้อความลง Discord / แชท</h2>
+              <p class="text-xs text-slate-400">รวมผลเกม คะแนน เงินบาท และรายการโอนเงินพร้อมวางทันที</p>
+            </div>
+            <button
+              id="copyDiscordPreviewBtn"
+              type="button"
+              class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm transition active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>คัดลอกสรุปลง Discord</span>
+            </button>
+          </div>
+          <pre
+            id="discordPreview"
+            class="w-full bg-tft-bg border border-tft-border rounded-xl p-3.5 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto whitespace-pre leading-relaxed max-h-64 overflow-y-auto"
+          ></pre>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: DELETE MATCH ==================== -->
+  <div id="deleteMatchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-tft-card border border-tft-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-bold text-white">ลบประวัติเกมนี้?</h3>
+        <p id="deleteMatchDesc" class="text-sm text-slate-400"></p>
+      </div>
+      <div id="deleteMatchActions" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-tft-card border border-tft-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-bold text-white">รีเซ็ตข้อมูลเริ่มต้น?</h3>
+        <p class="text-sm text-slate-400">
+          ข้อมูลเกมและคะแนนทั้งหมดจะกลับไปเป็นค่าเริ่มต้น (6 เกมของพี่ออสซี่, ผู้เล่น 8 คน, เรท 50฿/เม็ด)
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 text-slate-300 text-sm font-medium transition">
+          ยกเลิก
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+          ยืนยันรีเซ็ต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-slate-900 border border-tft-gold/50 text-tft-goldLight px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMsg">เรียบร้อยแล้ว!</span>
+    </div>
+  </div>
+
+  <!-- ==================== STANDALONE APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'aossy_tft_tracker_v2';
+      const EPSILON = 1e-6;
+
+      const DEFAULT_STATE = {
+        rate: 50,
+        matches: [
+          { id: 1, comp: 'JinxJazz', placement: 2 },
+          { id: 2, comp: 'AhriAlune', placement: 3 },
+          { id: 3, comp: 'DravenKaisa', placement: 2 },
+          { id: 4, comp: 'KarthusReroll', placement: 8 },
+          { id: 5, comp: 'AhriAlune', placement: 8 },
+          { id: 6, comp: 'AhriAlune', placement: 4 },
+        ],
+        players: [
+          { id: 1, name: 'N4IKZY', score: 5 },
+          { id: 2, name: 'CLSMCSMll', score: 16 },
+          { id: 3, name: 'Aofnakup', score: -3 },
+          { id: 4, name: 'nongbest', score: -4 },
+          { id: 5, name: 'Dylan', score: -4 },
+          { id: 6, name: 'Godzilla', score: -3 },
+          { id: 7, name: 'สมจืด', score: -4 },
+          { id: 8, name: 'Phenix9z', score: -3 },
+        ]
+      };
+
+      // App State
+      let state = cloneData(DEFAULT_STATE);
+      let isViewingShared = false;
+      let isViewOnly = false;
+      let toastTimer = null;
+
+      // Ephemeral Round State
+      let roundState = {
+        comp: '',
+        stake: 1,
+        actualPlacement: null,
+        picks: {} // { [playerId]: { joined: boolean, guess: number | null } }
+      };
+      let roundSearchQuery = '';
+
+      // ==================== HELPERS ====================
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function cleanNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return Math.abs(rounded) < EPSILON ? 0 : rounded;
+      }
+
+      function formatPoints(num, withSign = false) {
+        const val = cleanNum(num);
+        const absStr = Number.isInteger(val)
+          ? Math.abs(val).toString()
+          : Math.abs(val).toFixed(2).replace(/\.?0+$/, '');
+        if (val > 0) return withSign ? `+${absStr}` : absStr;
+        if (val < 0) return `-${absStr}`;
+        return '0';
+      }
+
+      function formatBaht(points, rate, withSign = true) {
+        const amount = cleanNum(points * rate);
+        const absFormatted = Math.abs(amount).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+        if (amount > 0) return withSign ? `+${absFormatted}฿` : `${absFormatted}฿`;
+        if (amount < 0) return `-${absFormatted}฿`;
+        return '0฿';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // Iframe-safe clipboard copy
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? successMsg : 'ไม่สามารถคัดลอกได้ กรุณาลองใหม่');
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการคัดลอก');
+        }
+      }
+
+      // ==================== URL HASH ENCODE / DECODE (UTF-8 SAFE) ====================
+      function encodeStateToHash(data) {
+        try {
+          const compact = {
+            r: data.rate,
+            m: data.matches.map(m => [m.id, m.comp, m.placement, m.roundMeta || null]),
+            p: data.players.map(p => [p.id, p.name, p.score])
+          };
+          const json = JSON.stringify(compact);
+          const bytes = new TextEncoder().encode(json);
+          let binary = '';
+          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+          return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function decodeStateFromHash(hashStr) {
+        try {
+          let b64 = hashStr.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(json);
+          if (!parsed || !Array.isArray(parsed.m) || !Array.isArray(parsed.p)) return null;
+          return {
+            rate: typeof parsed.r === 'number' && !isNaN(parsed.r) ? parsed.r : 50,
+            matches: parsed.m.map(x => {
+              const item = { id: x[0], comp: x[1], placement: x[2] };
+              if (x[3]) item.roundMeta = x[3];
+              return item;
+            }),
+            players: parsed.p.map(x => ({ id: x[0], name: x[1], score: x[2] }))
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // ==================== LOCAL STORAGE PERSISTENCE ====================
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneData(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.matches) && Array.isArray(parsed.players)) {
+            return {
+              rate: typeof parsed.rate === 'number' && !isNaN(parsed.rate) ? parsed.rate : 50,
+              matches: parsed.matches,
+              players: parsed.players
+            };
+          }
+        } catch (e) {
+          // fallback to default
+        }
+        return cloneData(DEFAULT_STATE);
+      }
+
+      function saveState() {
+        if (!isViewingShared) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {
+            // ignore quota errors
+          }
+        }
+        renderAll();
+      }
+
+      function initState() {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#s=')) {
+          const encoded = hash.slice(3);
+          const shared = decodeStateFromHash(encoded);
+          if (shared) {
+            state = shared;
+            isViewingShared = true;
+            document.getElementById('sharedBanner').classList.remove('hidden');
+            renderAll();
+            return;
+          }
+        }
+        state = loadLocalState();
+        isViewingShared = false;
+        document.getElementById('sharedBanner').classList.add('hidden');
+        renderAll();
+      }
+
+      // ==================== VIEW MODE ====================
+      function applyViewMode() {
+        const editBtn = document.getElementById('modeEditBtn');
+        const viewBtn = document.getElementById('modeViewBtn');
+        const banner = document.getElementById('viewOnlyBanner');
+        const rateInput = document.getElementById('rateInput');
+
+        if (isViewOnly) {
+          editBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+          viewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow';
+          banner.classList.remove('hidden');
+          rateInput.disabled = true;
+        } else {
+          editBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-tft-gold text-slate-950 shadow';
+          viewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+          banner.classList.add('hidden');
+          rateInput.disabled = false;
+        }
+
+        document.querySelectorAll('.edit-only').forEach(el => {
+          el.classList.toggle('hidden', isViewOnly);
+        });
+
+        renderMatches();
+        renderLeaderboard();
+      }
+
+      // ==================== ROUND BETTING LOGIC ====================
+      function syncRoundPicks() {
+        const validIds = new Set(state.players.map(p => p.id));
+        Object.keys(roundState.picks).forEach(idStr => {
+          if (!validIds.has(Number(idStr))) delete roundState.picks[idStr];
+        });
+        state.players.forEach(p => {
+          if (!roundState.picks[p.id]) {
+            roundState.picks[p.id] = { joined: true, guess: null };
+          }
+        });
+      }
+
+      function calculateRoundPayout() {
+        syncRoundPicks();
+        const stake = Number(roundState.stake) > 0 ? Number(roundState.stake) : 0;
+        const actual = roundState.actualPlacement;
+
+        const joinedPlayers = state.players.filter(p => roundState.picks[p.id]?.joined);
+        const missingGuess = joinedPlayers.filter(p => roundState.picks[p.id]?.guess == null);
+
+        if (joinedPlayers.length === 0) {
+          return { mode: 'no_bet', joinedPlayers, missingGuess, winners: [], losers: [], potPoints: 0, winPerPlayer: 0, deltas: {} };
+        }
+        if (actual == null || missingGuess.length > 0) {
+          return { mode: 'incomplete', joinedPlayers, missingGuess, winners: [], losers: [], potPoints: 0, winPerPlayer: 0, deltas: {} };
+        }
+
+        const winners = joinedPlayers.filter(p => roundState.picks[p.id].guess === actual);
+        const losers = joinedPlayers.filter(p => roundState.picks[p.id].guess !== actual);
+
+        if (winners.length === 0 || losers.length === 0) {
+          return { mode: 'push', joinedPlayers, missingGuess: [], winners, losers, potPoints: 0, winPerPlayer: 0, deltas: {} };
+        }
+
+        const potPoints = cleanNum(losers.length * stake);
+        const winPerPlayer = cleanNum(potPoints / winners.length);
+
+        const deltas = {};
+        losers.forEach(p => { deltas[p.id] = -stake; });
+        winners.forEach(p => { deltas[p.id] = winPerPlayer; });
+
+        return { mode: 'settled', joinedPlayers, missingGuess: [], winners, losers, potPoints, winPerPlayer, deltas };
+      }
+
+      // ==================== RENDER: KPI CARDS ====================
+      function renderKPIs() {
+        document.getElementById('headerSubtitle').textContent =
+          `ระบบบันทึกสถิติ TFT & ทายอันดับ (1 เม็ด = ${state.rate.toLocaleString('th-TH')}฿)`;
+
+        const total = state.matches.length;
+        document.getElementById('kpiTotalGames').textContent = total;
+        document.getElementById('kpiTotalPlayers').textContent = state.players.length;
+
+        if (total === 0) {
+          document.getElementById('kpiAvg').textContent = '-';
+          document.getElementById('kpiTop4').textContent = '0%';
+          document.getElementById('kpiTop4Sub').textContent = '0 / 0 เกม';
+        } else {
+          const sumP = state.matches.reduce((s, m) => s + Number(m.placement), 0);
+          const avg = sumP / total;
+          const top4 = state.matches.filter(m => Number(m.placement) <= 4).length;
+          const rate = (top4 / total) * 100;
+
+          const avgEl = document.getElementById('kpiAvg');
+          avgEl.textContent = avg.toFixed(2);
+          avgEl.className = `text-2xl sm:text-3xl font-extrabold font-mono ${avg <= 4.5 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+          const top4El = document.getElementById('kpiTop4');
+          top4El.textContent = `${rate.toFixed(1)}%`;
+          top4El.className = `text-2xl sm:text-3xl font-extrabold font-mono ${rate >= 50 ? 'text-emerald-400' : 'text-amber-400'}`;
+          document.getElementById('kpiTop4Sub').textContent = `${top4} / ${total} เกม`;
+        }
+
+        const posSum = state.players.filter(p => p.score > EPSILON).reduce((s, p) => s + p.score, 0);
+        const negSum = state.players.filter(p => p.score < -EPSILON).reduce((s, p) => s + p.score, 0);
+        const net = cleanNum(posSum + negSum);
+
+        const card = document.getElementById('kpiBalanceCard');
+        const text = document.getElementById('kpiBalanceText');
+        const status = document.getElementById('kpiBalanceStatus');
+        const icon = document.getElementById('kpiBalanceIcon');
+
+        text.textContent = `+${formatPoints(posSum)} / ${formatPoints(negSum)}`;
+
+        if (Math.abs(net) < EPSILON) {
+          card.className = 'bg-tft-card border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between shadow-lg transition-colors';
+          text.className = 'text-lg sm:text-xl font-bold font-mono text-emerald-400';
+          status.className = 'text-[11px] font-medium text-emerald-400 truncate';
+          status.textContent = 'สมดุล 0 เม็ด';
+          icon.className = 'w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0';
+          icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        } else {
+          card.className = 'bg-tft-card border border-amber-500/40 rounded-2xl p-4 flex items-center justify-between shadow-lg transition-colors';
+          text.className = 'text-lg sm:text-xl font-bold font-mono text-amber-400';
+          status.className = 'text-[11px] font-medium text-amber-300 truncate';
+          status.textContent = `ต่างอยู่ ${formatPoints(net, true)} เม็ด (${formatBaht(net, state.rate)})`;
+          icon.className = 'w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0';
+          icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+        }
+      }
+
+      // ==================== RENDER: ROUND PANEL ====================
+      function renderRoundPanel() {
+        syncRoundPicks();
+        document.getElementById('stakeBahtHint').textContent = `= ${formatBaht(roundState.stake, state.rate, false)}`;
+
+        // Actual placement picker
+        const actualPicker = document.getElementById('actualPlacementPicker');
+        actualPicker.innerHTML = '';
+        for (let p = 1; p <= 8; p++) {
+          const isTop4 = p <= 4;
+          const isSelected = roundState.actualPlacement === p;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = p;
+          btn.className = `py-2.5 rounded-xl font-mono font-bold text-sm transition active:scale-95 border ${
+            isSelected
+              ? (isTop4
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow-lg shadow-emerald-500/30'
+                  : 'bg-rose-500 text-white border-rose-300 shadow-lg shadow-rose-500/30')
+              : (isTop4
+                  ? 'bg-tft-bg text-emerald-300/80 border-emerald-500/25 hover:border-emerald-400/60'
+                  : 'bg-tft-bg text-rose-300/80 border-rose-500/25 hover:border-rose-400/60')
+          }`;
+          btn.addEventListener('click', () => {
+            roundState.actualPlacement = (roundState.actualPlacement === p) ? null : p;
+            renderRoundPanel();
+          });
+          actualPicker.appendChild(btn);
+        }
+
+        // Distribution summary bar (#1 - #8)
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+        let totalPicked = 0;
+        state.players.forEach(p => {
+          const pk = roundState.picks[p.id];
+          if (pk?.joined && pk.guess >= 1 && pk.guess <= 8) {
+            counts[pk.guess]++;
+            totalPicked++;
+          }
+        });
+
+        document.getElementById('pickedTotalSummary').textContent = `เลือกแล้ว ${totalPicked} คน`;
+        document.getElementById('pickDistributionBar').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(num => {
+          const c = counts[num];
+          const isTop4 = num <= 4;
+          const isActual = roundState.actualPlacement === num;
+          const cls = isActual
+            ? (isTop4 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-rose-500/20 border-rose-400 text-rose-300')
+            : c > 0
+              ? 'bg-tft-panel border-tft-gold/40 text-tft-goldLight'
+              : 'bg-tft-card/50 border-tft-border/60 text-slate-500';
+          return `
+            <div class="rounded-lg border px-2 py-1.5 flex items-center justify-between text-xs font-mono ${cls}">
+              <span class="font-bold">#${num}</span>
+              <span class="${c > 0 ? 'text-tft-goldGlow font-semibold' : 'text-slate-600'}">${c} คน</span>
+            </div>
+          `;
+        }).join('');
+
+        // Player picks grid
+        const grid = document.getElementById('roundPlayersGrid');
+        const joinedCount = state.players.filter(p => roundState.picks[p.id]?.joined).length;
+        document.getElementById('joinedCountLabel').textContent = `เข้าร่วม ${joinedCount} / ${state.players.length} คน`;
+
+        const q = roundSearchQuery.trim().toLowerCase();
+        const filtered = q ? state.players.filter(p => p.name.toLowerCase().includes(q)) : state.players;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<p class="md:col-span-2 text-center text-xs text-slate-500 py-5">ไม่พบรายชื่อผู้เล่นที่ค้นหา</p>`;
+          renderLivePayoutPreview();
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const pick = roundState.picks[p.id];
+          const isJoined = pick.joined;
+          const isWinner = isJoined && roundState.actualPlacement != null && pick.guess === roundState.actualPlacement;
+
+          const pills = [1, 2, 3, 4, 5, 6, 7, 8].map(num => {
+            const active = pick.guess === num;
+            const isTop4 = num <= 4;
+            const cls = active
+              ? (isTop4 ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold' : 'bg-rose-500 text-white border-rose-400 font-bold')
+              : 'bg-tft-bg text-slate-400 border-tft-border hover:border-slate-500 hover:text-white';
+            return `
+              <button
+                type="button"
+                ${!isJoined ? 'disabled' : ''}
+                onclick="window.setPlayerGuess(${p.id}, ${num})"
+                class="h-8 rounded-lg font-mono text-xs border transition active:scale-90 ${cls} ${!isJoined ? 'opacity-30 cursor-not-allowed' : ''}"
+              >${num}</button>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-xl border p-3 transition ${
+              isWinner
+                ? 'bg-emerald-500/10 border-emerald-500/50'
+                : isJoined
+                  ? 'bg-tft-panel/70 border-tft-border'
+                  : 'bg-tft-bg/50 border-tft-border/50 opacity-65'
+            }">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label class="flex items-center gap-2 cursor-pointer select-none min-w-0">
+                  <input
+                    type="checkbox"
+                    ${isJoined ? 'checked' : ''}
+                    onchange="window.togglePlayerJoin(${p.id}, this.checked)"
+                    class="w-4 h-4 rounded accent-amber-500 cursor-pointer"
+                  />
+                  <span class="font-semibold text-sm text-slate-100 truncate">${escapeHtml(p.name)}</span>
+                </label>
+                <span class="text-[11px] font-mono ${pick.guess ? 'text-tft-goldGlow' : 'text-slate-500'}">
+                  ${!isJoined ? 'พักตานี้' : (pick.guess ? `ทาย #${pick.guess}` : 'ยังไม่เลือก')}
+                </span>
+              </div>
+              <div class="grid grid-cols-8 gap-1">${pills}</div>
+            </div>
+          `;
+        }).join('');
+
+        renderLivePayoutPreview();
+      }
+
+      function renderLivePayoutPreview() {
+        const box = document.getElementById('livePayoutPreview');
+        const calc = calculateRoundPayout();
+
+        if (calc.mode === 'no_bet') {
+          box.innerHTML = `
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400">
+              <span>โหมดบันทึกเฉพาะผลเกม (ไม่มีผู้เข้าร่วมเดิมพันตานี้)</span>
+              <span class="font-mono text-slate-500">0 เม็ด</span>
+            </div>
+          `;
+          return;
+        }
+
+        if (calc.mode === 'incomplete') {
+          const hints = [];
+          if (calc.missingGuess.length > 0) {
+            hints.push(`รอเลือกอันดับทายอีก ${calc.missingGuess.length} คน`);
+          }
+          if (roundState.actualPlacement == null) {
+            hints.push('เลือกอันดับจริงที่พี่ออสซี่จบ (1–8)');
+          }
+          box.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2 text-amber-300">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                <span>${hints.join(' • ')}</span>
+              </div>
+              <span class="font-mono text-slate-400 shrink-0">ลงตานี้ ${calc.joinedPlayers.length} คน</span>
+            </div>
+          `;
+          return;
+        }
+
+        if (calc.mode === 'push') {
+          const reason = calc.winners.length === 0 ? 'ไม่มีใครทายถูกเลย' : 'ทายถูกกันทุกคน';
+          box.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="inline-block text-xs font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 mr-2">เจ๊า (ไม่มีคนได้/เสียเงิน)</span>
+                <span class="text-sm text-slate-300">${reason} — ยังคงบันทึกผลเกมพี่ออสซี่ให้ตามปกติ</span>
+              </div>
+              <span class="font-mono text-xs text-slate-400">เข้าร่วม ${calc.joinedPlayers.length} คน</span>
+            </div>
+          `;
+          return;
+        }
+
+        const winnerNames = calc.winners.map(p => escapeHtml(p.name)).join(', ');
+        const loserNames = calc.losers.map(p => escapeHtml(p.name)).join(', ');
+        const stake = Number(roundState.stake);
+
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-tft-border/70 text-xs">
+            <span class="text-slate-300">
+              เข้าร่วม <strong class="font-mono text-white">${calc.joinedPlayers.length}</strong> คน •
+              ทายถูก <strong class="font-mono text-emerald-400">${calc.winners.length}</strong> คน •
+              ทายผิด <strong class="font-mono text-rose-400">${calc.losers.length}</strong> คน
+            </span>
+            <span class="font-mono text-tft-goldGlow font-semibold">
+              ${calc.winners.length > 1 ? `แบ่งรางวัลเท่ากัน ${calc.winners.length} คน` : 'รับเต็มคนเดียว'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="bg-tft-panel/80 border border-tft-gold/30 rounded-xl p-3">
+              <p class="text-[11px] text-slate-400">เงินกองกลางรวม (${calc.losers.length} × ${formatPoints(stake)} เม็ด)</p>
+              <p class="mt-1 font-mono font-extrabold text-base text-tft-goldGlow">
+                ${formatPoints(calc.potPoints)} เม็ด (${formatBaht(calc.potPoints, state.rate, false)})
+              </p>
+            </div>
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
+              <p class="text-[11px] text-emerald-300">คนทายถูก (${calc.winners.length} คน) รับคนละ</p>
+              <p class="mt-1 font-mono font-extrabold text-base text-emerald-400">
+                ${formatPoints(calc.winPerPlayer, true)} เม็ด (${formatBaht(calc.winPerPlayer, state.rate)})
+              </p>
+              <p class="mt-0.5 text-[11px] text-emerald-200/80 break-words">${winnerNames}</p>
+            </div>
+            <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3">
+              <p class="text-[11px] text-rose-300">คนทายผิด (${calc.losers.length} คน) เสียคนละ</p>
+              <p class="mt-1 font-mono font-extrabold text-base text-rose-400">
+                ${formatPoints(-stake, true)} เม็ด (${formatBaht(-stake, state.rate)})
+              </p>
+              <p class="mt-0.5 text-[11px] text-rose-200/80 truncate" title="${loserNames}">${loserNames}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== RENDER: PURE SVG LINE CHART ====================
+      function renderSVGChart() {
+        const container = document.getElementById('svgChartContainer');
+        const matches = state.matches;
+
+        if (matches.length === 0) {
+          container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-500">ยังไม่มีข้อมูลเกมสำหรับแสดงกราฟ</div>`;
+          return;
+        }
+
+        const W = 500;
+        const H = 220;
+        const padL = 34;
+        const padR = 20;
+        const padT = 18;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const yForRank = (rank) => padT + ((rank - 1) / 7) * plotH;
+        const xForIdx = (idx) => matches.length === 1
+          ? padL + plotW / 2
+          : padL + (idx / (matches.length - 1)) * plotW;
+
+        const yCutoff = yForRank(4.5);
+
+        // Grid lines & Y-axis labels (1 to 8)
+        let gridSvg = '';
+        for (let r = 1; r <= 8; r++) {
+          const y = yForRank(r);
+          const color = r <= 4 ? '#6ee7b7' : '#fda4af';
+          gridSvg += `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(36,49,74,0.55)" stroke-width="1" />
+            <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${color}" font-size="11" font-family="Inter, sans-serif" font-weight="600">${r}</text>
+          `;
+        }
+
+        // Top 4 / Bot 4 background tint & dashed cutoff line
+        const zonesSvg = `
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${yCutoff - padT}" fill="rgba(16,185,129,0.06)" />
+          <rect x="${padL}" y="${yCutoff}" width="${plotW}" height="${padT + plotH - yCutoff}" fill="rgba(244,63,94,0.06)" />
+          <line x1="${padL}" y1="${yCutoff}" x2="${W - padR}" y2="${yCutoff}" stroke="rgba(200,155,60,0.85)" stroke-width="1.5" stroke-dasharray="6 4" />
+        `;
+
+        // Polyline points
+        const pts = matches.map((m, i) => `${xForIdx(i).toFixed(1)},${yForRank(m.placement).toFixed(1)}`).join(' ');
+        const lineSvg = matches.length > 1
+          ? `<polyline fill="none" stroke="#e5b85c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />`
+          : '';
+
+        // Data points & X-axis labels
+        let dotsSvg = '';
+        matches.forEach((m, i) => {
+          const cx = xForIdx(i);
+          const cy = yForRank(m.placement);
+          const isTop4 = m.placement <= 4;
+          const fill = isTop4 ? '#34d399' : '#fb7185';
+          const label = `G${i + 1}`;
+          dotsSvg += `
+            <text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="Inter, sans-serif">${label}</text>
+            <g class="cursor-pointer group">
+              <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" />
+              <circle cx="${cx}" cy="${cy}" r="5.5" fill="${fill}" stroke="#080c14" stroke-width="2" />
+              <title>เกม #${i + 1}: ${escapeHtml(m.comp)} — อันดับ #${m.placement} (${isTop4 ? 'Top 4' : 'Bot 4'})</title>
+            </g>
+          `;
+        });
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+            ${zonesSvg}
+            ${gridSvg}
+            ${lineSvg}
+            ${dotsSvg}
+          </svg>
+        `;
+      }
+
+      // ==================== RENDER: MATCH HISTORY ====================
+      function renderMatches() {
+        const list = document.getElementById('matchList');
+        document.getElementById('matchCountBadge').textContent = `${state.matches.length} เกม`;
+
+        if (state.matches.length === 0) {
+          list.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">ยังไม่มีประวัติการเล่น</p>`;
+          return;
+        }
+
+        list.innerHTML = state.matches.map((m, idx) => {
+          const isTop4 = m.placement <= 4;
+          const dot = isTop4 ? '🟢' : '🔴';
+          const badgeCls = isTop4
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+
+          let betInfo = '';
+          if (m.roundMeta) {
+            if (m.roundMeta.push) {
+              betInfo = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">เจ๊า (ไม่มีการเสียเงิน)</span>`;
+            } else if (m.roundMeta.winnerNames?.length) {
+              betInfo = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-tft-gold/15 text-tft-goldGlow border border-tft-gold/30 truncate max-w-[210px]" title="ผู้ชนะ: ${escapeHtml(m.roundMeta.winnerNames.join(', '))}">🏆 ${escapeHtml(m.roundMeta.winnerNames.join(', '))} (+${formatPoints(m.roundMeta.potPoints)} เม็ด)</span>`;
+            }
+          }
+
+          const deleteBtnHtml = isViewOnly ? '' : `
+            <button
+              type="button"
+              onclick="window.promptDeleteMatch(${m.id})"
+              class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+              title="ลบเกมนี้"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          `;
+
+          return `
+            <div class="flex items-center justify-between gap-2 bg-tft-panel/60 hover:bg-tft-panel border border-tft-border/80 rounded-xl px-3.5 py-2.5 transition">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-mono text-slate-500 w-5 shrink-0">#${idx + 1}</span>
+                  <span class="text-sm leading-none shrink-0">${dot}</span>
+                  <span class="font-medium text-sm text-slate-100 truncate">${escapeHtml(m.comp)}</span>
+                </div>
+                ${betInfo ? `<div class="pl-7 flex items-center gap-1.5">${betInfo}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-bold text-sm px-2.5 py-0.5 rounded-lg border ${badgeCls}">#${m.placement}</span>
+                ${deleteBtnHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== RENDER: LEADERBOARD ====================
+      function renderLeaderboard() {
+        const list = document.getElementById('playerList');
+        const sorted = [...state.players].sort((a, b) => b.score - a.score);
+
+        if (sorted.length === 0) {
+          list.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">ยังไม่มีรายชื่อผู้เล่น</p>`;
+          return;
+        }
+
+        list.innerHTML = sorted.map((p, idx) => {
+          const val = cleanNum(p.score);
+          const scoreColor = val > 0 ? 'text-emerald-400' : val < 0 ? 'text-rose-400' : 'text-slate-400';
+          const bahtCls = val > 0
+            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+            : val < 0
+              ? 'bg-rose-500/10 text-rose-300 border-rose-500/25'
+              : 'bg-slate-800 text-slate-400 border-slate-700';
+
+          let rankBadge = `<span class="text-xs font-mono text-slate-500 w-5 text-center">${idx + 1}</span>`;
+          if (idx === 0 && val > 0) rankBadge = '<span class="text-sm" title="อันดับ 1">🥇</span>';
+          else if (idx === 1 && val > 0) rankBadge = '<span class="text-sm" title="อันดับ 2">🥈</span>';
+          else if (idx === 2 && val > 0) rankBadge = '<span class="text-sm" title="อันดับ 3">🥉</span>';
+
+          const controlsHtml = isViewOnly
+            ? `
+              <span class="font-mono font-bold text-sm px-3 py-1 rounded-lg bg-tft-bg border border-tft-border ${scoreColor} min-w-[64px] text-center">
+                ${formatPoints(val, true)} เม็ด
+              </span>
+            `
+            : `
+              <div class="flex items-center bg-tft-bg border border-tft-border rounded-xl p-0.5">
+                <button
+                  type="button"
+                  onclick="window.adjustPlayerScore(${p.id}, -1)"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg text-rose-400 hover:bg-rose-500/15 font-bold transition active:scale-90"
+                  title="ลด 1 เม็ด"
+                >−</button>
+                <input
+                  type="number"
+                  step="any"
+                  value="${formatPoints(val, false)}"
+                  onchange="window.setPlayerScore(${p.id}, this.value)"
+                  aria-label="คะแนนของ ${escapeHtml(p.name)}"
+                  class="w-14 text-center font-mono font-bold text-sm bg-transparent focus:bg-tft-panel focus:outline-none rounded-md py-1 ${scoreColor}"
+                />
+                <button
+                  type="button"
+                  onclick="window.adjustPlayerScore(${p.id}, 1)"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg text-emerald-400 hover:bg-emerald-500/15 font-bold transition active:scale-90"
+                  title="เพิ่ม 1 เม็ด"
+                >+</button>
+              </div>
+              <button
+                type="button"
+                onclick="window.deletePlayer(${p.id})"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                title="ลบผู้เล่น"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            `;
+
+          return `
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 bg-tft-panel/60 hover:bg-tft-panel border border-tft-border/80 rounded-xl px-3.5 py-2.5 transition">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-5 flex justify-center shrink-0">${rankBadge}</div>
+                <span class="font-semibold text-sm sm:text-base text-slate-100 truncate">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 ml-auto">
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg border ${bahtCls} min-w-[76px] text-center">
+                  ${formatBaht(val, state.rate)}
+                </span>
+                ${controlsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== RENDER: AUTO SETTLEMENT ====================
+      function computeSettlements() {
+        const debtors = state.players
+          .filter(p => p.score < -EPSILON)
+          .map(p => ({ name: p.name, amount: Math.abs(p.score) }))
+          .sort((a, b) => b.amount - a.amount);
+
+        const creditors = state.players
+          .filter(p => p.score > EPSILON)
+          .map(p => ({ name: p.name, amount: p.score }))
+          .sort((a, b) => b.amount - a.amount);
+
+        const transfers = [];
+        let i = 0, j = 0;
+
+        while (i < debtors.length && j < creditors.length) {
+          const pts = Math.min(debtors[i].amount, creditors[j].amount);
+          if (pts > EPSILON) {
+            transfers.push({
+              from: debtors[i].name,
+              to: creditors[j].name,
+              points: pts,
+              baht: cleanNum(pts * state.rate)
+            });
+          }
+          debtors[i].amount -= pts;
+          creditors[j].amount -= pts;
+          if (debtors[i].amount <= EPSILON) i++;
+          if (creditors[j].amount <= EPSILON) j++;
+        }
+
+        return transfers;
+      }
+
+      function renderSettlement() {
+        document.getElementById('settlementSub').textContent =
+          `คำนวณจำนวนครั้งการโอนให้น้อยที่สุด (1 เม็ด = ${state.rate.toLocaleString('th-TH')}฿)`;
+
+        const net = cleanNum(state.players.reduce((s, p) => s + p.score, 0));
+        const warnEl = document.getElementById('settlementWarning');
+        if (Math.abs(net) >= EPSILON) {
+          warnEl.classList.remove('hidden');
+          warnEl.innerHTML = `<strong>หมายเหตุ:</strong> ยอดแต้มรวมยังไม่สมดุล (${formatPoints(net, true)} เม็ด / ${formatBaht(net, state.rate)}) กรุณาตรวจสอบคะแนนก่อนโอนจริง`;
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        const transfers = computeSettlements();
+        const listEl = document.getElementById('settlementList');
+
+        if (transfers.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-sm text-slate-500 py-4">ยังไม่มีรายการที่ต้องโอนเงิน</p>`;
+          return;
+        }
+
+        listEl.innerHTML = transfers.map((t, idx) => `
+          <div class="flex items-center justify-between gap-3 bg-tft-panel/70 border border-tft-border rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2 min-w-0 flex-wrap text-sm">
+              <span class="text-xs font-mono text-slate-500">${idx + 1}.</span>
+              <span class="font-semibold text-rose-300 truncate">${escapeHtml(t.from)}</span>
+              <span class="text-slate-400 text-xs">โอนให้</span>
+              <span class="font-semibold text-emerald-300 truncate">${escapeHtml(t.to)}</span>
+              <span class="text-tft-gold">→</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-mono font-bold text-sm text-tft-goldGlow">${t.baht.toLocaleString('th-TH', { maximumFractionDigits: 2 })}฿</span>
+              <span class="text-[11px] font-mono text-slate-400 ml-1">(${formatPoints(t.points)} เม็ด)</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ==================== RENDER: DISCORD FORMAT ====================
+      function generateDiscordText() {
+        const divider = '------------------------------------';
+        const matchLines = state.matches.map(m => `${m.placement <= 4 ? '🟢' : '🔴'} ${m.comp} ${m.placement}`);
+        const sortedPlayers = [...state.players].sort((a, b) => b.score - a.score);
+        const playerLines = sortedPlayers.map(p => `${p.name} ${formatPoints(p.score, true)} (${formatBaht(p.score, state.rate)})`);
+
+        const transfers = computeSettlements();
+        const settlementLines = transfers.length > 0
+          ? [
+              `💸 สรุปยอดโอน (1 เม็ด = ${state.rate.toLocaleString('th-TH')}฿)`,
+              ...transfers.map((t, i) => `${i + 1}. ${t.from} → ${t.to} : ${t.baht.toLocaleString('th-TH', { maximumFractionDigits: 2 })}฿`),
+              divider
+            ]
+          : [];
+
+        return [
+          divider,
+          'Aossy Placement ( Score )',
+          'Placement , Comp',
+          ...matchLines,
+          divider,
+          ...playerLines,
+          divider,
+          ...settlementLines
+        ].join('\n');
+      }
+
+      function renderDiscordPreview() {
+        document.getElementById('discordPreview').textContent = generateDiscordText();
+      }
+
+      function renderAll() {
+        document.getElementById('rateInput').value = state.rate;
+        renderKPIs();
+        renderRoundPanel();
+        renderSVGChart();
+        renderMatches();
+        renderLeaderboard();
+        renderSettlement();
+        renderDiscordPreview();
+      }
+
+      // ==================== WINDOW-BOUND HANDLERS ====================
+      window.togglePlayerJoin = function (playerId, checked) {
+        if (!roundState.picks[playerId]) return;
+        roundState.picks[playerId].joined = checked;
+        renderRoundPanel();
+      };
+
+      window.setPlayerGuess = function (playerId, placement) {
+        if (!roundState.picks[playerId] || !roundState.picks[playerId].joined) return;
+        roundState.picks[playerId].guess = (roundState.picks[playerId].guess === placement) ? null : placement;
+        renderRoundPanel();
+      };
+
+      window.adjustPlayerScore = function (id, delta) {
+        if (isViewOnly) return;
+        const p = state.players.find(pl => pl.id === id);
+        if (!p) return;
+        p.score = cleanNum(p.score + delta);
+        saveState();
+      };
+
+      window.setPlayerScore = function (id, rawVal) {
+        if (isViewOnly) return;
+        const p = state.players.find(pl => pl.id === id);
+        if (!p) return;
+        const parsed = parseFloat(rawVal);
+        p.score = isNaN(parsed) ? 0 : cleanNum(parsed);
+        saveState();
+      };
+
+      window.deletePlayer = function (id) {
+        if (isViewOnly) return;
+        state.players = state.players.filter(p => p.id !== id);
+        saveState();
+        showToast('ลบรายชื่อผู้เล่นแล้ว');
+      };
+
+      // Delete Match Modal
+      const deleteMatchModal = document.getElementById('deleteMatchModal');
+      window.promptDeleteMatch = function (matchId) {
+        if (isViewOnly) return;
+        const match = state.matches.find(m => m.id === matchId);
+        if (!match) return;
+
+        const hasDeltas = match.roundMeta && match.roundMeta.deltas && Object.keys(match.roundMeta.deltas).length > 0;
+        const desc = document.getElementById('deleteMatchDesc');
+        const actions = document.getElementById('deleteMatchActions');
+
+        if (hasDeltas) {
+          desc.textContent = `เกม "${match.comp} (#${match.placement})" มีการคิดแต้มเดิมพันไว้ด้วย คุณต้องการลบเกมอย่างเดียว หรือย้อนคืนแต้มของตานี้ด้วย?`;
+          actions.innerHTML = `
+            <button type="button" onclick="window.closeDeleteMatchModal()" class="px-3.5 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 text-slate-300 text-sm transition">ยกเลิก</button>
+            <button type="button" onclick="window.executeDeleteMatch(${matchId}, false)" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition">ลบเกมอย่างเดียว</button>
+            <button type="button" onclick="window.executeDeleteMatch(${matchId}, true)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">ลบเกม + ย้อนคืนแต้มตานี้</button>
+          `;
+        } else {
+          desc.textContent = `ยืนยันการลบเกม "${match.comp} (#${match.placement})" ออกจากประวัติการเล่น?`;
+          actions.innerHTML = `
+            <button type="button" onclick="window.closeDeleteMatchModal()" class="px-3.5 py-2 rounded-xl bg-tft-panel hover:bg-slate-800 text-slate-300 text-sm transition">ยกเลิก</button>
+            <button type="button" onclick="window.executeDeleteMatch(${matchId}, false)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">ยืนยันลบเกม</button>
+          `;
+        }
+
+        deleteMatchModal.classList.remove('hidden');
+        deleteMatchModal.classList.add('flex');
+      };
+
+      window.closeDeleteMatchModal = function () {
+        deleteMatchModal.classList.add('hidden');
+        deleteMatchModal.classList.remove('flex');
+      };
+
+      window.executeDeleteMatch = function (matchId, revertScores) {
+        const match = state.matches.find(m => m.id === matchId);
+        if (!match) return;
+
+        if (revertScores && match.roundMeta?.deltas) {
+          Object.entries(match.roundMeta.deltas).forEach(([playerIdStr, delta]) => {
+            const player = state.players.find(p => p.id === Number(playerIdStr));
+            if (player) player.score = cleanNum(player.score - delta);
+          });
+        }
+
+        state.matches = state.matches.filter(m => m.id !== matchId);
+        window.closeDeleteMatchModal();
+        saveState();
+        showToast(revertScores ? 'ลบเกมและย้อนคืนแต้มเรียบร้อยแล้ว' : 'ลบประวัติเกมเรียบร้อยแล้ว');
+      };
+
+      // ==================== EVENT LISTENERS ====================
+      document.getElementById('modeEditBtn').addEventListener('click', () => {
+        isViewOnly = false;
+        applyViewMode();
+      });
+
+      document.getElementById('modeViewBtn').addEventListener('click', () => {
+        isViewOnly = true;
+        applyViewMode();
+      });
+
+      document.getElementById('rateInput').addEventListener('change', (e) => {
+        if (isViewOnly) return;
+        const val = parseFloat(e.target.value);
+        state.rate = isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+      });
+
+      // Share Link Button
+      document.getElementById('shareLinkBtn').addEventListener('click', () => {
+        const encoded = encodeStateToHash(state);
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#s=${encoded}`;
+        copyToClipboard(shareUrl, 'คัดลอกลิงก์ผลล่าสุดแล้ว! ส่งให้เพื่อนเปิดดูได้เลย');
+      });
+
+      // Shared Banner Buttons
+      document.getElementById('saveSharedBtn').addEventListener('click', () => {
+        isViewingShared = false;
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+        document.getElementById('sharedBanner').classList.add('hidden');
+        saveState();
+        showToast('บันทึกข้อมูลจากลิงก์ลงเครื่องเรียบร้อยแล้ว!');
+      });
+
+      document.getElementById('exitSharedBtn').addEventListener('click', () => {
+        isViewingShared = false;
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+        document.getElementById('sharedBanner').classList.add('hidden');
+        state = loadLocalState();
+        renderAll();
+        showToast('กลับมาใช้ข้อมูลในเครื่องของคุณแล้ว');
+      });
+
+      document.getElementById('roundCompInput').addEventListener('input', (e) => {
+        roundState.comp = e.target.value;
+      });
+
+      document.getElementById('roundStakeInput').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        roundState.stake = isNaN(val) || val < 0 ? 0 : val;
+        renderRoundPanel();
+      });
+
+      document.getElementById('joinAllBtn').addEventListener('click', () => {
+        state.players.forEach(p => {
+          if (!roundState.picks[p.id]) roundState.picks[p.id] = { joined: true, guess: null };
+          else roundState.picks[p.id].joined = true;
+        });
+        renderRoundPanel();
+      });
+
+      document.getElementById('clearAllJoinBtn').addEventListener('click', () => {
+        state.players.forEach(p => {
+          if (!roundState.picks[p.id]) roundState.picks[p.id] = { joined: false, guess: null };
+          else roundState.picks[p.id].joined = false;
+        });
+        renderRoundPanel();
+      });
+
+      document.getElementById('roundPlayerSearchInput').addEventListener('input', (e) => {
+        roundSearchQuery = e.target.value;
+        renderRoundPanel();
+      });
+
+      function handleQuickAddPlayer() {
+        if (isViewOnly) return;
+        const input = document.getElementById('quickAddPlayerInput');
+        const name = input.value.trim();
+        if (!name) return;
+
+        const nextId = state.players.length ? Math.max(...state.players.map(p => p.id)) + 1 : 1;
+        state.players.push({ id: nextId, name, score: 0 });
+        roundState.picks[nextId] = { joined: true, guess: null };
+
+        input.value = '';
+        roundSearchQuery = '';
+        document.getElementById('roundPlayerSearchInput').value = '';
+        saveState();
+        showToast(`เพิ่ม ${name} เข้าร่วมตานี้แล้ว!`);
+      }
+
+      document.getElementById('quickAddPlayerBtn').addEventListener('click', handleQuickAddPlayer);
+      document.getElementById('quickAddPlayerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleQuickAddPlayer();
+        }
+      });
+
+      document.getElementById('confirmRoundBtn').addEventListener('click', () => {
+        if (isViewOnly) return;
+        const comp = document.getElementById('roundCompInput').value.trim();
+        if (!comp) {
+          showToast('กรุณากรอกชื่อคอมพ์ (Comp) ก่อนบันทึก');
+          document.getElementById('roundCompInput').focus();
+          return;
+        }
+        if (roundState.actualPlacement == null) {
+          showToast('กรุณาเลือกอันดับจริงที่พี่ออสซี่จบ (1–8)');
+          return;
+        }
+
+        const calc = calculateRoundPayout();
+        if (calc.mode === 'incomplete') {
+          showToast(`ยังมีผู้เล่นที่ยังไม่ได้เลือกอันดับทาย (${calc.missingGuess.length} คน)`);
+          return;
+        }
+
+        const nextId = state.matches.length ? Math.max(...state.matches.map(m => m.id)) + 1 : 1;
+        const newMatch = {
+          id: nextId,
+          comp,
+          placement: roundState.actualPlacement
+        };
+
+        if (calc.mode === 'push') {
+          newMatch.roundMeta = { push: true, deltas: {} };
+        } else if (calc.mode === 'settled') {
+          Object.entries(calc.deltas).forEach(([playerIdStr, delta]) => {
+            const player = state.players.find(p => p.id === Number(playerIdStr));
+            if (player) player.score = cleanNum(player.score + delta);
+          });
+          newMatch.roundMeta = {
+            push: false,
+            potPoints: calc.potPoints,
+            winnerNames: calc.winners.map(w => w.name),
+            deltas: calc.deltas
+          };
+        }
+
+        state.matches.push(newMatch);
+
+        roundState.comp = '';
+        roundState.actualPlacement = null;
+        document.getElementById('roundCompInput').value = '';
+        Object.keys(roundState.picks).forEach(id => { roundState.picks[id].guess = null; });
+
+        saveState();
+        if (calc.mode === 'settled') {
+          showToast(`บันทึก ${comp} (#${newMatch.placement}) • ผู้ชนะรับรวม ${formatPoints(calc.potPoints)} เม็ด!`);
+        } else if (calc.mode === 'push') {
+          showToast(`บันทึก ${comp} (#${newMatch.placement}) • ตานี้เจ๊า!`);
+        } else {
+          showToast(`บันทึกเกม ${comp} (#${newMatch.placement}) เรียบร้อย!`);
+        }
+      });
+
+      document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isViewOnly) return;
+        const nameEl = document.getElementById('newPlayerName');
+        const scoreEl = document.getElementById('newPlayerScore');
+        const name = nameEl.value.trim();
+        if (!name) return;
+
+        const score = parseFloat(scoreEl.value) || 0;
+        const nextId = state.players.length ? Math.max(...state.players.map(p => p.id)) + 1 : 1;
+        state.players.push({ id: nextId, name, score: cleanNum(score) });
+        roundState.picks[nextId] = { joined: true, guess: null };
+
+        nameEl.value = '';
+        scoreEl.value = '0';
+        saveState();
+        showToast(`เพิ่มผู้เล่น ${name} แล้ว!`);
+      });
+
+      document.getElementById('copyDiscordPreviewBtn').addEventListener('click', () => {
+        copyToClipboard(generateDiscordText(), 'คัดลอกสรุปลง Discord เรียบร้อย!');
+      });
+
+      document.getElementById('copySettlementBtn').addEventListener('click', () => {
+        const transfers = computeSettlements();
+        if (transfers.length === 0) {
+          showToast('ไม่มีรายการโอนเงินให้คัดลอก');
+          return;
+        }
+        const text = [
+          `💸 สรุปยอดโอนเงิน (1 เม็ด = ${state.rate.toLocaleString('th-TH')}฿)`,
+          '------------------------------------',
+          ...transfers.map((t, i) => `${i + 1}. ${t.from} โอนให้ ${t.to} → ${t.baht.toLocaleString('th-TH', { maximumFractionDigits: 2 })}฿ (${formatPoints(t.points)} เม็ด)`),
+          '------------------------------------'
+        ].join('\n');
+        copyToClipboard(text, 'คัดลอกรายการโอนเงินเรียบร้อย!');
+      });
+
+      // Reset Modal
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('openResetBtn').addEventListener('click', () => {
+        if (isViewOnly) return;
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+      resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeResetModal(); });
+      deleteMatchModal.addEventListener('click', (e) => { if (e.target === deleteMatchModal) window.closeDeleteMatchModal(); });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = cloneData(DEFAULT_STATE);
+        roundState = { comp: '', stake: 1, actualPlacement: null, picks: {} };
+        document.getElementById('roundCompInput').value = '';
+        document.getElementById('roundStakeInput').value = '1';
+        closeResetModal();
+        saveState();
+        showToast('รีเซ็ตข้อมูลเริ่มต้นเรียบร้อยแล้ว');
+      });
+
+      window.addEventListener('hashchange', initState);
+
+      // Boot immediately
+      initState();
+    })();
+  </script>
+</body>
+</html>
